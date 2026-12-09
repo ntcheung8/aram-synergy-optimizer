@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17 (required for PySpark + Delta Lake)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v4
+
+      - name: Set up Python 3.12
+        run: uv python install 3.12
+
+      - name: Sync dependencies
+        run: uv sync --python 3.12 --all-extras
+
+      - name: Lint with ruff
+        run: uv run ruff check src tests jobs app
+
+      - name: Check formatting with ruff
+        run: uv run ruff format --check src tests jobs app
+
+      - name: Run full test suite (unit + local Spark/Delta)
+        run: uv run pytest --run-spark --cov=aram_optimizer --cov-report=term-missing

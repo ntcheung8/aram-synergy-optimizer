@@ -1,0 +1,75 @@
+bundle:
+  name: aram-draft-optimizer
+
+variables:
+  catalog:
+    description: Unity Catalog name for Bronze, Silver, and Gold tables
+    default: aram_dev
+  schema_bronze:
+    default: bronze
+  schema_silver:
+    default: silver
+  schema_gold:
+    default: gold
+  landing_path:
+    description: Volume or cloud path containing batched raw match-v5 JSON files
+    default: /Volumes/${var.catalog}/${var.schema_bronze}/landing/aram_matches
+  ddragon_path:
+    description: Volume or cloud path containing normalized Data Dragon JSONL files
+    default: /Volumes/${var.catalog}/${var.schema_bronze}/landing/ddragon
+
+resources:
+  jobs:
+    aram_silver_pipeline:
+      name: "[${bundle.target}] ARAM Silver Normalization & Quarantine"
+      tags:
+        project: aram-draft-optimizer
+        domain: league-of-legends-aram
+      tasks:
+        - task_key: bronze_to_silver
+          spark_python_task:
+            python_file: jobs/run_silver_pipeline.py
+            parameters:
+              - "--landing-path"
+              - "${var.landing_path}"
+              - "--output-root"
+              - "/Volumes/${var.catalog}/${var.schema_silver}/tables"
+          environment_key: default_python
+        - task_key: build_champion_dim
+          spark_python_task:
+            python_file: jobs/run_champion_dim.py
+            parameters:
+              - "--ddragon-path"
+              - "${var.ddragon_path}"
+              - "--output-root"
+              - "/Volumes/${var.catalog}/${var.schema_silver}/tables"
+          environment_key: default_python
+        - task_key: silver_to_gold
+          depends_on:
+            - task_key: bronze_to_silver
+          spark_python_task:
+            python_file: jobs/run_gold_pipeline.py
+            parameters:
+              - "--silver-root"
+              - "/Volumes/${var.catalog}/${var.schema_silver}/tables"
+              - "--gold-root"
+              - "/Volumes/${var.catalog}/${var.schema_gold}/tables"
+          environment_key: default_python
+      environments:
+        - environment_key: default_python
+          spec:
+            client: "1"
+            dependencies:
+              - .
+
+targets:
+  dev:
+    mode: development
+    default: true
+    variables:
+      catalog: aram_dev
+
+  prod:
+    mode: production
+    variables:
+      catalog: aram_prod

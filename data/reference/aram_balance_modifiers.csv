@@ -1,0 +1,16 @@
+patch_version,champion_id,champion_name,aram_dmg_dealt_mod,aram_dmg_taken_mod,aram_ability_haste,aram_tenacity,aram_healing_mod,aram_shielding_mod,source_note
+14.23,147,Seraphine,0.85,1.20,-20,0.0,0.80,0.80,baseline_aram_nerf
+14.23,99,Lux,0.85,1.10,0,0.0,1.00,0.80,baseline_aram_nerf
+14.23,222,Jinx,0.95,1.05,0,0.0,1.00,1.00,baseline_aram_nerf
+14.23,21,Miss Fortune,0.90,1.15,0,0.0,1.00,1.00,baseline_aram_nerf
+14.23,32,Amumu,1.00,1.00,0,0.0,1.00,1.00,neutral
+14.23,157,Yasuo,1.00,1.00,0,0.0,1.00,1.00,neutral
+14.23,131,Diana,1.00,1.00,0,0.0,1.00,1.00,neutral
+14.23,54,Malphite,1.00,1.00,0,0.0,1.00,1.00,neutral
+14.23,117,Lulu,1.00,1.00,0,0.0,1.00,1.05,baseline_aram_shield_buff
+14.23,96,Kog'Maw,0.88,1.10,0,0.0,1.00,1.00,baseline_aram_nerf
+14.23,57,Maokai,0.80,1.10,0,0.0,0.80,1.00,baseline_aram_nerf
+14.23,101,Xerath,0.90,1.05,0,0.0,1.00,1.00,baseline_aram_nerf
+14.24,147,Seraphine,0.85,1.20,-20,0.0,0.80,0.80,carryover
+14.24,99,Lux,0.88,1.08,0,0.0,1.00,0.85,slight_buff
+14.24,222,Jinx,0.95,1.05,0,0.0,1.00,1.00,carryover
